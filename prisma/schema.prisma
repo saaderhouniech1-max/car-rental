@@ -1,0 +1,56 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Client {
+  id        Int      @id @default(autoincrement())
+  nom       String
+  email     String?
+  telephone String?
+  adresse   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  factures  Facture[]
+  
+  @@map("clients")
+}
+
+model Facture {
+  id            Int      @id @default(autoincrement())
+  numero        String   @unique
+  date_emission DateTime @default(now())
+  montant       Float
+  statut        String   @default("en_attente")
+  clientId      Int
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  client    Client     @relation(fields: [clientId], references: [id])
+  paiements Paiement[]
+  
+  @@map("factures")
+}
+
+model Paiement {
+  id              Int      @id @default(autoincrement())
+  montant         Float
+  date_paiement   DateTime @default(now())
+  methode         String
+  statut          String   @default("en_attente")
+  factureId       Int
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  facture Facture @relation(fields: [factureId], references: [id])
+  
+  @@map("paiements")
+}
